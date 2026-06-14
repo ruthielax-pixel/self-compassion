@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>שאלון החמלה העצמית - דף תרגול</title>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --dark-blue:#0b2545;
+      --yellow:#ffd54a;
+      --white:#ffffff;
+      --light-blue:#bfe9ff;
+      --accent:#0f6fb4;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family: 'Assistant', sans-serif;
+      background: linear-gradient(180deg,var(--light-blue) 0%, #f8fcff 100%);
+      color:var(--dark-blue);
+      -webkit-font-smoothing:antialiased;
+    }
+    header{
+      background:var(--light-blue);
+      color:var(--dark-blue);
+      padding:24px 20px;
+      text-align:right;
+    }
+    .container{max-width:900px;margin:24px auto;padding:20px;background:var(--white);border-radius:12px;box-shadow:0 6px 20px rgba(11,37,69,0.08)}
+    h1{margin:0 0 6px 0;font-size:24px;color:var(--dark-blue)}
+    p.lead{margin:0 0 12px 0;color:#12324a}
+    .instructions{background:var(--light-blue);padding:12px;border-radius:8px;margin-bottom:18px}
+    .questions{display:block}
+    .q{padding:12px;border-bottom:1px solid #e6f2fb}
+    .q:last-child{border-bottom:none}
+    .q-label{font-weight:600;margin-bottom:6px;display:block}
+    .choices{display:flex;gap:8px;justify-content:flex-end}
+    .choice{display:inline-flex;align-items:center;gap:6px}
+    .actions{display:flex;gap:12px;justify-content:flex-start;margin-top:16px}
+    button{border:none;padding:10px 16px;border-radius:8px;font-weight:600;cursor:pointer}
+    .btn-primary{background:var(--yellow);color:var(--dark-blue)}
+    .btn-secondary{background:var(--dark-blue);color:var(--white)}
+    .result{margin-top:16px;padding:12px;border-radius:8px;background:linear-gradient(90deg,var(--yellow),#fff8e1);color:var(--dark-blue);font-weight:700}
+    footer{font-size:13px;color:#567}
+    .note{font-size:14px;color:#234}
+    @media (max-width:640px){.choices{flex-wrap:wrap}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>שאלון החמלה העצמית הקצר</h1>
+      <p class="lead">הזינו לכל היגד ציון 1–5 ואז לחצו "קבל תוצאות".</p>
+    </div>
+  </header>
+
+  <main class="container" role="main">
+    <section class="instructions">
+      <p class="note"><strong>הוראות:</strong> דרגו כל היגד בסולם 1–5 (1 = כמעט אף פעם, 2 = לעיתים רחוקות, 3 = לעיתים קרובות, 4 = בדרך כלל, 5 = כמעט תמיד).</p>
+      <p class="note">לחצו <strong>"קבל תוצאות"</strong> כדי לראות את הציון; ההיפוך והחישוב מתבצעים אוטומטית.</p>
+      <p class="note"><strong>פירוש הציון:</strong> 1–2.5: חמלה עצמית נמוכה. 2.5–3.5: חמלה עצמית בינונית. 3.5–5: חמלה עצמית גבוהה.</p>
+    </section>
+
+    <form id="scs-form">
+      <div class="questions">
+        <!-- 12 items: user can replace the label text with המילים של השאלון במידת הצורך -->
+        <!-- Note: Items 1,4,7,9,11 are treated as reversed -->
+        <script>
+          const items = [
+            'כשאני נכשל במשהו שחשוב לי, אני נתקף בתחושת חוסר ערך.',
+            'אני מנסה להיות מבין וסבלני כלפי היבטים באישיות שלי שאני לא אוהב.',
+            'כשThings לא מסתדרים לי, אני נוטה לראות את הקשיים האלו כחלק מהחיים שכולם עוברים.',
+            'כשאני עובר תקופה קשה, אני נוטה להיות קשה עם עצמי.',
+            'כשאני מרגיש מדוכדך, אני מזכיר לעצמי שיש עוד המון אנשים בעולם שמרגישים כמוני.',
+            'כשיש משהו שמכאיב לי, אני מנסה לאמץ מבט מאוזן על המצב.',
+            'כשאני מרגיש שאני נכשל במשהו שחשוב לי, אני נוטה להרגיש שרק אני חווה את התחושה הזו.',
+            'כשאני עובר תקופה קשה במיוחד, אני נותן לעצמי את האכפתיות והרוך הדרושים לי.',
+            'כשמשהו מרגיז אותי, אני נוטה להיסחף אחרי הרגשות שלי.',
+            'כשאני מרגיש לא טוב עם עצמי, אני מזכיר לעצמי שרוב האנשים מרגישים כך לפעמים.',
+            'אני חסר סבלנות ונוקשה כלפי אותם היבטים באישיות שלי שאני לא אוהב.',
+            'כשקורה משהו כואב, אני מנסה להתבונן ברגש במבט פתוח ומאוזן.'
+          ];
+          const qContainer = [];
+          for(let i=0;i<items.length;i++){
+            qContainer.push(`
+              <div class="q">
+                <label class="q-label">${i+1}. ${items[i]}</label>
+                <div class="choices" role="radiogroup" aria-label="שאלה ${i+1}">
+                  <label class="choice"><input type="radio" name="q${i+1}" value="1">1</label>
+                  <label class="choice"><input type="radio" name="q${i+1}" value="2">2</label>
+                  <label class="choice"><input type="radio" name="q${i+1}" value="3">3</label>
+                  <label class="choice"><input type="radio" name="q${i+1}" value="4">4</label>
+                  <label class="choice"><input type="radio" name="q${i+1}" value="5">5</label>
+                </div>
+              </div>
+            `);
+          }
+          document.addEventListener('DOMContentLoaded',()=>{
+            document.querySelector('.questions').innerHTML = qContainer.join('');
+          });
+        </script>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="calc">קבל תוצאות</button>
+        <button type="reset" class="btn-secondary">איפוס</button>
+      </div>
+
+      <div id="output" aria-live="polite"></div>
+    </form>
+
+    
+
+    <footer style="margin-top:20px">צבעים: כחול כהה, צהוב, לבן ותכלת. פונט: Assistant.</footer>
+  </main>
+
+  <script>
+    const reversedIndices = [1,4,7,9,11]; // 1-based indices of reversed items
+
+    function getSelectedValue(form, name){
+      const el = form.querySelector(`input[name="${name}"]:checked`);
+      return el ? Number(el.value) : null;
+    }
+
+    function computeScore(values){
+      // values is array of 12 numbers or nulls
+      for(const idx of reversedIndices){
+        const i = idx - 1;
+        if(values[i] != null){ values[i] = 6 - values[i]; }
+      }
+      if(values.some(v=>v==null)) return {error:'אנא מלא/י את כל השאלות.'};
+      const sum = values.reduce((a,b)=>a+b,0);
+      const avg = sum / values.length;
+      let interpretation = '';
+      if(avg >=1 && avg <2.5) interpretation = 'חמלה עצמית נמוכה';
+      else if(avg >=2.5 && avg <3.5) interpretation = 'חמלה עצמית בינונית';
+      else interpretation = 'חמלה עצמית גבוהה';
+      return {avg,interpretation};
+    }
+
+    document.getElementById('calc').addEventListener('click',()=>{
+      const form = document.getElementById('scs-form');
+      const values = [];
+      for(let i=1;i<=12;i++){
+        values.push(getSelectedValue(form, `q${i}`));
+      }
+      const res = computeScore(values);
+      const output = document.getElementById('output');
+      if(res.error){
+        output.innerHTML = `<div class="result" style="background:#ffd6d6;color:#7a1f1f">${res.error}</div>`;
+        return;
+      }
+      const avg = res.avg.toFixed(2);
+      output.innerHTML = `<div class="result">ציון ממוצע: <span style="font-size:20px">${avg}</span> — ${res.interpretation}</div>`;
+    });
+  </script>
+</body>
+</html>
